@@ -14,27 +14,35 @@
 
 ## Arquitectura Hexagonal (Ports & Adapters)
 
-### Estructura de paquetes
+### Tácticas DDD obligatorias
+- **Entities**: objetos con identidad propia (Todo con TodoId como Value Object)
+- **Value Objects**: inmutables, sin identidad, comparados por valor — usar Records
+- **Aggregates**: Todo es el aggregate root, define los límites de consistencia
+- **Domain Events**: publicar eventos cuando cambia estado (TodoCreated, TodoCompleted)
+- **Repository**: interfaz en el dominio, implementación en infraestructura
+- **Domain Services**: lógica que no pertenece a una entidad concreta
+
+### Estructura de paquetes actualizada
 ```
 com.tuempresa.todoapi/
 ├── domain/
-│   ├── model/          # Entidades y objetos de valor del dominio
+│   ├── model/
+│   │   ├── Todo.java              # Aggregate root
+│   │   ├── TodoId.java            # Value Object (Record)
+│   │   ├── TodoTitle.java         # Value Object (Record)
+│   │   └── event/
+│   │       ├── TodoCreated.java   # Domain Event (Record)
+│   │       └── TodoCompleted.java # Domain Event (Record)
 │   ├── port/
-│   │   ├── in/         # Casos de uso (interfaces que llama el exterior)
-│   │   └── out/        # Puertos de salida (interfaces hacia infraestructura)
-│   └── service/        # Implementación de los casos de uso
+│   │   ├── in/                    # Use case interfaces
+│   │   └── out/                   # Repository/external interfaces
+│   └── service/                   # Domain services
 ├── application/
-│   └── usecase/        # Orquestación de casos de uso complejos
+│   └── usecase/                   # Orquestación, manejo de domain events
 ├── infrastructure/
-│   ├── persistence/    # Adaptadores JPA (implementan ports out)
-│   │   ├── entity/     # Entidades JPA (separadas del dominio)
-│   │   ├── mapper/     # Mappers entre dominio y JPA
-│   │   └── repository/ # Spring Data repositories
-│   └── web/            # Adaptadores REST (implementan ports in)
-│       ├── controller/
-│       ├── dto/        # Records para request/response
-│       └── mapper/     # Mappers entre dominio y DTOs
-└── config/             # Configuración Spring
+│   ├── persistence/
+│   └── web/
+└── config/
 ```
 
 ### Reglas de dependencia — NUNCA violar
@@ -66,25 +74,62 @@ public record CreateTodoRequest(
 
 ## Testing — SIEMPRE generar tests
 
-### Tests unitarios (JUnit 5 + Mockito)
-- Cada servicio/caso de uso tiene su test unitario
+### Regla estricta — orden de implementación
+**NUNCA escribir código de producción sin un test en rojo primero.**
+
+El orden es siempre:
+1. Escribir test (falla en rojo)
+2. Escribir mínimo código para que pase (verde)
+3. Refactorizar (refactor)
+4. Repetir
+
+Si en algún momento generas código de producción sin su test, PARA y escribe el test primero.
+
+### Tests unitarios — TDD (JUnit 5 + Mockito)
+- Cada caso de uso tiene su test ANTES de la implementación
 - Mockear todos los ports de salida
 - Nomenclatura: `should_[resultado]_when_[condicion]`
-- Cobertura mínima esperada: lógica de dominio al 100%
+- Un test por comportamiento, no por método
+
+### Tests de aceptación — BDD (Cucumber + JUnit 5)
+- Cada endpoint tiene su fichero `.feature` en `src/test/resources/features/`
+- Escenarios en Gherkin en español
+- Steps en `src/test/java/.../bdd/steps/`
+- Estructura del escenario:
+```gherkin
+# features/todo-management.feature
+Feature: Gestión de tareas
+
+  Scenario: Crear una nueva tarea exitosamente
+    Given el sistema está disponible
+    When creo una tarea con título "Aprender hexagonal" y descripción "Practicar arquitectura"
+    Then la tarea se crea con estado pendiente
+    And recibo un código de respuesta 201
+```
 
 ### Tests de integración (Testcontainers)
-- Un test de integración por endpoint REST
-- Usar `@SpringBootTest` + `@AutoConfigureMockMvc`
-- Testcontainers para levantar PostgreSQL real en tests
-- Verificar request → response completo pasando por BD
+- Un test por endpoint usando PostgreSQL real
+- `@SpringBootTest` + `@AutoConfigureMockMvc`
+- Verifican el flujo completo request → BD → response
 
-### Dependencias de test a usar
+### Dependencias a añadir al pom.xml
 ```xml
-<dependency>
-    <groupId>org.testcontainers</groupId>
-    <artifactId>postgresql</artifactId>
-    <scope>test</scope>
-</dependency>
+
+
+    io.cucumber
+    cucumber-java
+    test
+
+
+    io.cucumber
+    cucumber-spring
+    test
+
+
+    io.cucumber
+    cucumber-junit-platform-engine
+    test
+
 ```
 
 ## Convenciones generales
@@ -99,7 +144,13 @@ public record CreateTodoRequest(
 - `mvn verify` — tests + análisis estático
 - `mvn spring-boot:run` — arrancar en local
 
-## Workflow obligatorio
-1. Antes de implementar cualquier feature: entender el caso de uso
-2. Primero los tests (TDD cuando sea posible)
-3. Nunca hacer commit sin que pasen los tests (`mvn test`)
+## Workflow obligatorio — SIN EXCEPCIONES
+
+Para cada funcionalidad nueva, en este orden exacto:
+1. Escribir el escenario Gherkin (.feature)
+2. Escribir el test unitario (rojo)
+3. Implementar el código mínimo (verde)
+4. Escribir test de integración
+5. Refactorizar si es necesario
+6. `mvn test` — todos en verde antes de continuar
+7. Nunca pasar al siguiente prompt sin completar este ciclo
