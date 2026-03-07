@@ -42,6 +42,12 @@ public class Todo {
         this.updatedAt = LocalDateTime.now();
     }
 
+    public void update(TodoTitle newTitle, String newDescription) {
+        this.title = newTitle;
+        this.description = newDescription;
+        this.updatedAt = LocalDateTime.now();
+    }
+
     public TodoId getId() {
         return id;
     }
