@@ -6,6 +6,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import xroigmartin.test_ia_develop.application.exception.UseCaseExecutionException;
+import xroigmartin.test_ia_develop.domain.exception.InvalidTodoIdException;
 import xroigmartin.test_ia_develop.domain.exception.TodoNotFoundException;
 import xroigmartin.test_ia_develop.domain.model.Todo;
 import xroigmartin.test_ia_develop.domain.model.TodoId;
@@ -172,6 +174,28 @@ class TodoControllerTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.title").value("Validation Error"))
                 .andExpect(jsonPath("$.errors[0].field").value("description"));
+    }
+
+    @Test
+    void should_return_400_when_id_is_not_a_valid_uuid() throws Exception {
+        when(getTodoByIdUseCase.execute("not-a-uuid"))
+                .thenThrow(new InvalidTodoIdException("not-a-uuid"));
+
+        mockMvc.perform(get("/todos/not-a-uuid"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errorCode").value("INVALID_TODO_ID"));
+    }
+
+    @Test
+    void should_return_500_with_error_code_when_use_case_execution_fails() throws Exception {
+        var id = UUID.randomUUID().toString();
+        when(getTodoByIdUseCase.execute(id))
+                .thenThrow(new UseCaseExecutionException("DB connection lost", new RuntimeException("timeout")));
+
+        mockMvc.perform(get("/todos/{id}", id))
+                .andExpect(status().isInternalServerError())
+                .andExpect(jsonPath("$.title").value("Internal Server Error"))
+                .andExpect(jsonPath("$.errorCode").value("USE_CASE_ERROR"));
     }
 
     @Test

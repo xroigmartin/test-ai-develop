@@ -9,6 +9,11 @@ public abstract class BaseException extends RuntimeException {
         this.errorCode = errorCode;
     }
 
+    protected BaseException(String errorCode, String message, Throwable cause) {
+        super(message, cause);
+        this.errorCode = errorCode;
+    }
+
     public String getErrorCode() {
         return errorCode;
     }

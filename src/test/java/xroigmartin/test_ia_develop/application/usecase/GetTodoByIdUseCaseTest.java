@@ -5,6 +5,8 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import xroigmartin.test_ia_develop.application.exception.UseCaseExecutionException;
+import xroigmartin.test_ia_develop.domain.exception.InvalidTodoIdException;
 import xroigmartin.test_ia_develop.domain.exception.TodoNotFoundException;
 import xroigmartin.test_ia_develop.domain.model.Todo;
 import xroigmartin.test_ia_develop.domain.model.TodoId;
@@ -46,5 +48,22 @@ class GetTodoByIdUseCaseTest {
 
         assertThatThrownBy(() -> getTodoByIdUseCase.execute(id.toString()))
                 .isInstanceOf(TodoNotFoundException.class);
+    }
+
+    @Test
+    void should_throw_InvalidTodoIdException_when_id_format_is_invalid() {
+        assertThatThrownBy(() -> getTodoByIdUseCase.execute("not-a-valid-uuid"))
+                .isInstanceOf(InvalidTodoIdException.class);
+    }
+
+    @Test
+    void should_throw_UseCaseExecutionException_when_repository_fails() {
+        var id = UUID.randomUUID();
+        when(todoRepositoryPort.findById(new TodoId(id)))
+                .thenThrow(new RuntimeException("Database connection failed"));
+
+        assertThatThrownBy(() -> getTodoByIdUseCase.execute(id.toString()))
+                .isInstanceOf(UseCaseExecutionException.class)
+                .hasMessageContaining(id.toString());
     }
 }

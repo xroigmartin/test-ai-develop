@@ -7,7 +7,10 @@
       "Bash(xargs jar tf)",
       "Bash(mvn dependency:resolve:*)",
       "Bash(xargs cat:*)",
-      "Bash(find:*)"
+      "Bash(find:*)",
+      "Bash(mvn compile:*)",
+      "Bash(xargs javap:*)",
+      "Bash(xargs jar:*)"
     ]
   }
 }
