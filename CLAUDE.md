@@ -154,3 +154,57 @@ Para cada funcionalidad nueva, en este orden exacto:
 5. Refactorizar si es necesario
 6. `mvn test` — todos en verde antes de continuar
 7. Nunca pasar al siguiente prompt sin completar este ciclo
+
+## Gestión de errores
+
+### Jerarquía completa de excepciones
+Todas las excepciones extienden BaseException con errorCode y mensaje.
+
+**Dominio** — `domain/exception/`
+Errores que el negocio entiende y nombra. No importan nada de Spring.
+- TodoNotFoundException
+- TodoAlreadyCompletedException  
+- InvalidTodoTitleException
+
+**Aplicación** — `application/exception/`
+Errores de orquestación entre aggregates o violaciones de políticas 
+que cruzan fronteras de un solo aggregate.
+- BusinessPolicyViolationException → 422
+- ConcurrentModificationException → 409
+- UseCaseExecutionException → 500
+
+**Infraestructura** — `infrastructure/exception/`
+Errores técnicos, nunca exponer detalles al cliente.
+- PersistenceException → 500
+- ExternalServiceException → 500
+- EventPublishingException → 500
+
+### Reglas estrictas
+- Cada capa solo lanza sus propias excepciones
+- La capa de aplicación PUEDE capturar InfrastructureException 
+  y relanzar como ApplicationException con contexto de negocio
+- El dominio NUNCA captura nada — deja propagar o lanza la suya
+- GlobalExceptionHandler es el ÚNICO punto de traducción a HTTP
+- Logging con contexto completo SOLO en GlobalExceptionHandler
+- Nunca exponer stacktrace ni mensaje técnico al cliente
+
+### Mapeo HTTP
+- DomainException no mapeada → 400
+- TodoNotFoundException → 404
+- TodoAlreadyCompletedException → 409
+- BusinessPolicyViolationException → 422
+- ConcurrentModificationException → 409
+- UseCaseExecutionException → 500
+- InfrastructureException → 500
+
+## Mappers
+
+### Estrategia — un mapper por adaptador
+- `infrastructure/persistence/mapper/TodoPersistenceMapper` — dominio ↔ JPA entity
+- `infrastructure/web/mapper/TodoWebMapper` — dominio ↔ DTOs REST
+
+### Reglas
+- Los mappers son @Component de Spring (solo en infraestructura)
+- El dominio NO conoce la existencia de los mappers
+- Usar MapStruct si el número de campos supera 5, manual si no
+- Nunca mapear directamente en el controller ni en el repository
