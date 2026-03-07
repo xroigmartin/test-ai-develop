@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(mvn test:*)",
+      "Bash(xargs cat:*)",
+      "Bash(mvn test-compile:*)",
+      "Bash(mvn dependency:list:*)",
+      "Bash(xargs jar tf)",
+      "Bash(jar tf:*)"
+    ]
+  }
+}
