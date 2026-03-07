@@ -51,3 +51,28 @@ Feature: Gestión de tareas
     Given existe una tarea con título "Tarea a eliminar"
     When elimino la tarea
     Then recibo un código de respuesta 204
+
+  # Escenarios de validación
+  Scenario: Crear una tarea con título vacío
+    Given el sistema está disponible
+    When creo una tarea con título vacío
+    Then recibo un código de respuesta 400
+    And recibo un error de validación en el campo "title"
+
+  Scenario: Crear una tarea con título demasiado largo
+    Given el sistema está disponible
+    When creo una tarea con un título de 101 caracteres
+    Then recibo un código de respuesta 400
+    And recibo un error de validación en el campo "title"
+
+  Scenario: Crear una tarea con descripción demasiado larga
+    Given el sistema está disponible
+    When creo una tarea con una descripción de 501 caracteres
+    Then recibo un código de respuesta 400
+    And recibo un error de validación en el campo "description"
+
+  Scenario: Actualizar una tarea con título vacío
+    Given existe una tarea con título "Tarea existente"
+    When actualizo la tarea con título vacío
+    Then recibo un código de respuesta 400
+    And recibo un error de validación en el campo "title"

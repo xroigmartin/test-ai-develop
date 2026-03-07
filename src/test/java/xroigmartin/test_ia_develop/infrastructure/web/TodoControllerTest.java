@@ -28,6 +28,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -124,5 +125,64 @@ class TodoControllerTest {
         mockMvc.perform(patch("/todos/{id}/complete", id))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.title").value("Todo Already Completed"));
+    }
+
+    @Test
+    void should_return_400_when_title_is_blank_on_create() throws Exception {
+        mockMvc.perform(post("/todos")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"title": "", "description": "Descripción válida"}
+                                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.title").value("Validation Error"))
+                .andExpect(jsonPath("$.errors[0].field").value("title"));
+    }
+
+    @Test
+    void should_return_400_when_title_is_null_on_create() throws Exception {
+        mockMvc.perform(post("/todos")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"description": "Descripción válida"}
+                                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.title").value("Validation Error"));
+    }
+
+    @Test
+    void should_return_400_when_title_exceeds_100_chars_on_create() throws Exception {
+        var longTitle = "a".repeat(101);
+        mockMvc.perform(post("/todos")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(
+                                new xroigmartin.test_ia_develop.infrastructure.web.dto.CreateTodoRequest(longTitle, null))))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.title").value("Validation Error"))
+                .andExpect(jsonPath("$.errors[0].field").value("title"));
+    }
+
+    @Test
+    void should_return_400_when_description_exceeds_500_chars_on_create() throws Exception {
+        var longDesc = "a".repeat(501);
+        mockMvc.perform(post("/todos")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(
+                                new xroigmartin.test_ia_develop.infrastructure.web.dto.CreateTodoRequest("Título válido", longDesc))))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.title").value("Validation Error"))
+                .andExpect(jsonPath("$.errors[0].field").value("description"));
+    }
+
+    @Test
+    void should_return_400_when_title_is_blank_on_update() throws Exception {
+        var id = UUID.randomUUID().toString();
+        mockMvc.perform(put("/todos/{id}", id)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"title": "  ", "description": "Descripción"}
+                                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.title").value("Validation Error"));
     }
 }

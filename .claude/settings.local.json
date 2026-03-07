@@ -4,7 +4,10 @@
       "Bash(mvn test:*)",
       "Bash(mvn dependency:tree:*)",
       "Bash(xargs -I{} jar tf {})",
-      "Bash(xargs jar tf)"
+      "Bash(xargs jar tf)",
+      "Bash(mvn dependency:resolve:*)",
+      "Bash(xargs cat:*)",
+      "Bash(find:*)"
     ]
   }
 }

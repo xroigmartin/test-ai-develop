@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import jakarta.validation.Valid;
 import xroigmartin.test_ia_develop.domain.port.in.CompleteTodoUseCase;
 import xroigmartin.test_ia_develop.domain.port.in.CreateTodoUseCase;
 import xroigmartin.test_ia_develop.domain.port.in.DeleteTodoUseCase;
@@ -69,7 +70,7 @@ public class TodoController {
     }
 
     @PostMapping
-    public ResponseEntity<TodoResponse> createTodo(@RequestBody CreateTodoRequest request) {
+    public ResponseEntity<TodoResponse> createTodo(@Valid @RequestBody CreateTodoRequest request) {
         var command = new CreateTodoCommand(request.title(), request.description());
         var todo = createTodoUseCase.execute(command);
         return ResponseEntity.status(HttpStatus.CREATED).body(todoWebMapper.toResponse(todo));
@@ -77,7 +78,7 @@ public class TodoController {
 
     @PutMapping("/{id}")
     public ResponseEntity<TodoResponse> updateTodo(@PathVariable String id,
-                                                   @RequestBody UpdateTodoRequest request) {
+                                                   @Valid @RequestBody UpdateTodoRequest request) {
         var command = new UpdateTodoCommand(id, request.title(), request.description());
         var todo = updateTodoUseCase.execute(command);
         return ResponseEntity.ok(todoWebMapper.toResponse(todo));
