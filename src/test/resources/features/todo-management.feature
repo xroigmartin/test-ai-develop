@@ -76,3 +76,14 @@ Feature: Gestión de tareas
     When actualizo la tarea con título vacío
     Then recibo un código de respuesta 400
     And recibo un error de validación en el campo "title"
+
+  # Escenarios de schema de base de datos
+  Scenario: El schema de la tabla todos tiene todos los campos requeridos
+    Given la base de datos está disponible
+    Then la tabla todos existe con las columnas id, title, description, completed, created_at y updated_at
+
+  Scenario: El schema aplica las constraints de integridad
+    Given la base de datos está disponible
+    Then no se puede insertar una tarea sin título
+    And no se puede insertar una tarea con título de más de 100 caracteres
+    And la descripción admite valores nulos
