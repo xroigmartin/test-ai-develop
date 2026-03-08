@@ -1,6 +1,7 @@
 # .claude/commands/coverage-check.md
 ---
 allowed-tools: Read, Glob, Grep, Bash
+model: haiku
 ---
 Analiza la cobertura de tests del proyecto y genera los tests faltantes.
 
