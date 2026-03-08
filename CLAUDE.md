@@ -22,6 +22,35 @@
 - **Repository**: interfaz en el dominio, implementación en infraestructura
 - **Domain Services**: lógica que no pertenece a una entidad concreta
 
+## Dominio
+
+### Lombok en clases de dominio
+- Usar Lombok en todas las clases de dominio que no sean Records
+- Aggregate roots y Entities: @Getter, @Builder, @EqualsAndHashCode(of = "id")
+- NUNCA generar getters, setters o constructores a mano
+- Los Value Objects son Records — no necesitan Lombok
+- Los Domain Events son Records — no necesitan Lombok
+
+## Mappers
+
+### Estrategia — métodos estáticos con @UtilityClass
+- Los mappers NO son @Component ni beans de Spring
+- Usar @UtilityClass de Lombok — genera constructor privado y métodos estáticos
+- Se invocan directamente: TodoWebMapper.toResponse(todo)
+- Un mapper por adaptador:
+  - infrastructure/persistence/mapper/TodoPersistenceMapper
+  - infrastructure/web/mapper/TodoWebMapper
+- Nunca mapear en el controller ni en el repository directamente
+
+### Ejemplo obligatorio
+```java
+@UtilityClass
+public class TodoWebMapper {
+    public TodoResponse toResponse(Todo todo) { ... }
+    public Todo toDomain(CreateTodoRequest request) { ... }
+}
+```
+
 ### Estructura de paquetes actualizada
 ```
 com.tuempresa.todoapi/
@@ -72,7 +101,7 @@ public record CreateTodoRequest(
 ) {}
 ```
 
-## Testing — SIEMPRE generar tests
+## Testing — REGLAS NO NEGOCIABLES
 
 ### Regla estricta — orden de implementación
 **NUNCA escribir código de producción sin un test en rojo primero.**
@@ -111,6 +140,92 @@ Feature: Gestión de tareas
 - Un test por endpoint usando PostgreSQL real
 - `@SpringBootTest` + `@AutoConfigureMockMvc`
 - Verifican el flujo completo request → BD → response
+
+### Testcontainers — OBLIGATORIO, sin excepciones
+- NUNCA usar H2 ni ninguna base de datos embebida para tests
+- TODOS los tests que tocan persistencia usan Testcontainers con PostgreSQL real
+- Si no hay Testcontainers disponible, el test no se escribe hasta configurarlo
+- Configuración base obligatoria en todos los tests de integración:
+```java
+@SpringBootTest
+@AutoConfigureMockMvc
+@Testcontainers
+class TodoIntegrationTest {
+
+    @Container
+    static PostgreSQLContainer postgres =
+        new PostgreSQLContainer<>("postgres:16-alpine");
+
+    @DynamicPropertySource
+    static void configureProperties(DynamicPropertyRegistry registry) {
+        registry.add("spring.datasource.url", postgres::getJdbcUrl);
+        registry.add("spring.datasource.username", postgres::getUsername);
+        registry.add("spring.datasource.password", postgres::getPassword);
+    }
+}
+```
+
+### Cobertura mínima obligatoria
+- Cobertura global mínima: 85% — por debajo el build falla
+- Objetivo: 95-100% en clases de dominio y casos de uso
+- Cada clase individualmente: mínimo 85% de cobertura
+- Las clases de excepción (dominio, aplicación, infraestructura) 
+  deben tener tests que las instancien y verifiquen su mensaje y errorCode
+- Configurar Jacoco en el pom.xml con estos umbrales — el build falla 
+  si no se cumplen
+
+### Configuración Jacoco obligatoria en pom.xml
+```xml
+
+    org.jacoco
+    jacoco-maven-plugin
+    
+        
+            check
+            check
+            
+                
+                    
+                        BUNDLE
+                        
+                            
+                                LINE
+                                COVEREDRATIO
+                                0.85
+                            
+                        
+                    
+                    
+                        CLASS
+                        
+                            
+                                LINE
+                                COVEREDRATIO
+                                0.85
+                            
+                        
+                    
+                
+            
+        
+    
+
+```
+
+### Tests de excepciones — obligatorio
+Cada clase de excepción necesita un test que verifique:
+- Se puede instanciar correctamente
+- El mensaje es el esperado
+- El errorCode es el correcto
+- La causa se propaga si aplica
+```java
+@Test
+void should_create_exception_with_correct_message_and_error_code() {
+    var exception = new TodoNotFoundException(TodoId.of("123"));
+    assertThat(exception.getMessage()).contains("123");
+    assertThat(exception.getErrorCode()).isEqualTo("TODO_NOT_FOUND");
+}
+```
 
 ### Dependencias a añadir al pom.xml
 ```xml
