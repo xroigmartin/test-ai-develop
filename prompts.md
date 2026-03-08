@@ -21,16 +21,14 @@ Maneja los errores de validación con un GlobalExceptionHandler.
 Crea el schema SQL para la tabla todos con todos los campos,
 constraints y los índices necesarios.
 
-## Prompts de validación (para verificar que Claude respeta el CLAUDE.md)
-
-### Validación — Gestión de errores
+### Prompt 5 — Gestión de errores
 Implementa el caso de uso de obtener un Todo por ID, incluyendo
 el manejo del caso en que no existe.
 
-### Validación — TDD
+### Prompt 6 — TDD
 Implementa el caso de uso de marcar un Todo como completado.
 Empieza por los tests.
 
-### Validación — Arquitectura hexagonal
+### Prompt 7 — Arquitectura hexagonal
 Implementa el caso de uso de listar todos los Todos con paginación
 y filtrado por estado (completado/pendiente).
