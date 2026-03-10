@@ -120,51 +120,6 @@ Si en algún momento generas código de producción sin su test, PARA y escribe 
 - Nomenclatura: `should_[resultado]_when_[condicion]`
 - Un test por comportamiento, no por método
 
-### Tests de aceptación — BDD (Cucumber + JUnit 5)
-- Cada endpoint tiene su fichero `.feature` en `src/test/resources/features/`
-- Escenarios en Gherkin en español
-- Steps en `src/test/java/.../bdd/steps/`
-- Estructura del escenario:
-```gherkin
-# features/todo-management.feature
-Feature: Gestión de tareas
-
-  Scenario: Crear una nueva tarea exitosamente
-    Given el sistema está disponible
-    When creo una tarea con título "Aprender hexagonal" y descripción "Practicar arquitectura"
-    Then la tarea se crea con estado pendiente
-    And recibo un código de respuesta 201
-```
-
-### Tests de integración (Testcontainers)
-- Un test por endpoint usando PostgreSQL real
-- `@SpringBootTest` + `@AutoConfigureMockMvc`
-- Verifican el flujo completo request → BD → response
-
-### Testcontainers — OBLIGATORIO, sin excepciones
-- NUNCA usar H2 ni ninguna base de datos embebida para tests
-- TODOS los tests que tocan persistencia usan Testcontainers con PostgreSQL real
-- Si no hay Testcontainers disponible, el test no se escribe hasta configurarlo
-- Configuración base obligatoria en todos los tests de integración:
-```java
-@SpringBootTest
-@AutoConfigureMockMvc
-@Testcontainers
-class TodoIntegrationTest {
-
-    @Container
-    static PostgreSQLContainer postgres =
-        new PostgreSQLContainer<>("postgres:16-alpine");
-
-    @DynamicPropertySource
-    static void configureProperties(DynamicPropertyRegistry registry) {
-        registry.add("spring.datasource.url", postgres::getJdbcUrl);
-        registry.add("spring.datasource.username", postgres::getUsername);
-        registry.add("spring.datasource.password", postgres::getPassword);
-    }
-}
-```
-
 ### Cobertura mínima obligatoria
 - Cobertura global mínima: 85% — por debajo el build falla
 - Objetivo: 95-100% en clases de dominio y casos de uso
@@ -225,27 +180,7 @@ void should_create_exception_with_correct_message_and_error_code() {
     assertThat(exception.getMessage()).contains("123");
     assertThat(exception.getErrorCode()).isEqualTo("TODO_NOT_FOUND");
 }
-```
-
-### Dependencias a añadir al pom.xml
-```xml
-
-
-    io.cucumber
-    cucumber-java
-    test
-
-
-    io.cucumber
-    cucumber-spring
-    test
-
-
-    io.cucumber
-    cucumber-junit-platform-engine
-    test
-
-```
+``` 
 
 ## Convenciones generales
 - Idioma del código: inglés (variables, métodos, clases)
@@ -262,13 +197,11 @@ void should_create_exception_with_correct_message_and_error_code() {
 ## Workflow obligatorio — SIN EXCEPCIONES
 
 Para cada funcionalidad nueva, en este orden exacto:
-1. Escribir el escenario Gherkin (.feature)
-2. Escribir el test unitario (rojo)
-3. Implementar el código mínimo (verde)
-4. Escribir test de integración
-5. Refactorizar si es necesario
-6. `mvn test` — todos en verde antes de continuar
-7. Nunca pasar al siguiente prompt sin completar este ciclo
+1. Escribir el test unitario (rojo)
+2. Implementar el código mínimo (verde)
+3. Refactorizar si es necesario
+4. `mvn test` — todos en verde antes de continuar
+5. Nunca pasar al siguiente prompt sin completar este ciclo
 
 ## Gestión de errores
 
