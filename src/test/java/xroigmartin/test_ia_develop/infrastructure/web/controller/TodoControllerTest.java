@@ -149,4 +149,73 @@ class TodoControllerTest {
         mockMvc.perform(delete("/todos/" + id.value()))
                 .andExpect(status().isNotFound());
     }
+
+    @Test
+    void should_return_400_when_creating_todo_with_blank_title() throws Exception {
+        var request = new CreateTodoRequest("", "Desc");
+
+        mockMvc.perform(post("/todos")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errorCode").value("VALIDATION_ERROR"));
+    }
+
+    @Test
+    void should_return_400_when_creating_todo_with_null_title() throws Exception {
+        mockMvc.perform(post("/todos")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"title\":null,\"description\":\"Desc\"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errorCode").value("VALIDATION_ERROR"));
+    }
+
+    @Test
+    void should_return_400_when_creating_todo_with_title_too_long() throws Exception {
+        var longTitle = "A".repeat(101);
+        var request = new CreateTodoRequest(longTitle, "Desc");
+
+        mockMvc.perform(post("/todos")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errorCode").value("VALIDATION_ERROR"));
+    }
+
+    @Test
+    void should_return_400_when_creating_todo_with_description_too_long() throws Exception {
+        var longDescription = "A".repeat(501);
+        var request = new CreateTodoRequest("Valid title", longDescription);
+
+        mockMvc.perform(post("/todos")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errorCode").value("VALIDATION_ERROR"));
+    }
+
+    @Test
+    void should_return_400_when_updating_todo_with_blank_title() throws Exception {
+        var id = TodoId.newId();
+        var request = new UpdateTodoRequest("", "Desc");
+
+        mockMvc.perform(put("/todos/" + id.value())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errorCode").value("VALIDATION_ERROR"));
+    }
+
+    @Test
+    void should_return_400_when_updating_todo_with_title_too_long() throws Exception {
+        var id = TodoId.newId();
+        var longTitle = "A".repeat(101);
+        var request = new UpdateTodoRequest(longTitle, "Desc");
+
+        mockMvc.perform(put("/todos/" + id.value())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errorCode").value("VALIDATION_ERROR"));
+    }
 }
