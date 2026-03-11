@@ -31,6 +31,12 @@ public class Todo {
                 .build();
     }
 
+    public void update(TodoTitle newTitle, String newDescription) {
+        this.title = newTitle;
+        this.description = newDescription;
+        this.updatedAt = Instant.now();
+    }
+
     public void complete() {
         if (completed) {
             throw new TodoAlreadyCompletedException(id);

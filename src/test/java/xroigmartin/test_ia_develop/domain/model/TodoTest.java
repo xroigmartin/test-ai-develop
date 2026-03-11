@@ -66,4 +66,26 @@ class TodoTest {
 
         assertThat(todo1).isEqualTo(todo2);
     }
+
+    @Test
+    void should_update_title_and_description() throws InterruptedException {
+        var todo = Todo.create(TodoId.newId(), TodoTitle.of("Old title"), "Old desc");
+        var newTitle = TodoTitle.of("New title");
+
+        Thread.sleep(1);
+        todo.update(newTitle, "New description");
+
+        assertThat(todo.getTitle()).isEqualTo(newTitle);
+        assertThat(todo.getDescription()).isEqualTo("New description");
+        assertThat(todo.getUpdatedAt()).isAfterOrEqualTo(todo.getCreatedAt());
+    }
+
+    @Test
+    void should_update_with_null_description() {
+        var todo = Todo.create(TodoId.newId(), TodoTitle.of("Title"), "Some desc");
+
+        todo.update(TodoTitle.of("New title"), null);
+
+        assertThat(todo.getDescription()).isNull();
+    }
 }
