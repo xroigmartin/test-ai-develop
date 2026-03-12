@@ -20,3 +20,7 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es/1.0.0/).
 - Manejador global de errores (`GlobalExceptionHandler`) con respuestas RFC 9457 ProblemDetail
 - Validaciones de entrada con Bean Validation: título obligatorio y máximo 100 caracteres, descripción máximo 500 caracteres
 - Respuestas de error estructuradas con código de error `VALIDATION_ERROR` y detalle de campos inválidos
+- Migración de base de datos gestionada con Flyway: schema SQL de la tabla `todos` con constraints y índices
+- Índices sobre los campos `completed` y `created_at` para optimizar las consultas de filtrado y ordenación
+- Tests de integración que verifican la estructura de la tabla, nulabilidad de columnas e índices creados
+- Manejo explícito del caso "Todo no encontrado" en la consulta por ID, devolviendo 404 con detalle del recurso
