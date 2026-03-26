@@ -45,6 +45,16 @@ Todo API is a REST API for managing tasks built with Java 21, Spring Boot 4.x an
 
 ---
 
+## Dependency Policy
+
+Never add, suggest, or generate dependency declarations (`pom.xml`, `build.gradle`, etc.).
+All required dependencies must already exist in the project.
+Before generating any code that requires a dependency, verify it is present.
+If a required dependency is missing — STOP and notify the user with the exact dependency name.
+Do not generate any code until the user confirms the dependency has been added.
+
+---
+
 ## Architecture — Hexagonal (Ports & Adapters) + DDD
 
 ### DDD Building Blocks
