@@ -4,14 +4,24 @@ Use for: `@RestController` classes. Tests the HTTP layer in isolation — Spring
 request mapping, serialization, validation, and HTTP status codes.
 The service layer is always mocked.
 
+## Breaking changes SB3 → SB4 — apply based on detected version
+
+| Element | Spring Boot 3.x | Spring Boot 4.x |
+|---|---|---|
+| `@WebMvcTest` import | `org.springframework.boot.test.autoconfigure.web.servlet` | `org.springframework.boot.webmvc.test.autoconfigure` |
+| `@AutoConfigureMockMvc` import | `org.springframework.boot.test.autoconfigure.web.servlet` | `org.springframework.boot.webmvc.test.autoconfigure` |
+| Mock annotation | `@MockBean` — `org.springframework.boot.test.mock.mockito` | `@MockitoBean` — `org.springframework.test.context.bean.override.mockito` |
+| `ObjectMapper` | `com.fasterxml.jackson.databind.ObjectMapper` | `tools.jackson.databind.ObjectMapper` |
+
 ## Key rules
 - Use `@WebMvcTest([ControllerClass].class)` — loads only the web slice, not the full context
 - Inject `MockMvc` via `@Autowired`
-- Mock the service with `@MockBean` (not `@Mock`) so Spring injects it into the controller
+- Mock the service with `@MockitoBean` (SB4) or `@MockBean` (SB3) — never `@Mock`
+- `@ControllerAdvice` is loaded automatically by `@WebMvcTest` — no separate test needed
 - Assert HTTP status, response body, and headers — not internal state
 - Use `andExpect(jsonPath(...))` for JSON field assertions
 
-## Imports
+## Imports — Spring Boot 3.x
 
 ```java
 import org.junit.jupiter.api.Test;
@@ -29,7 +39,25 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 ```
 
-## Template
+## Imports — Spring Boot 4.x
+
+```java
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.http.MediaType;
+import org.springframework.test.web.servlet.MockMvc;
+import tools.jackson.databind.ObjectMapper;
+import static org.mockito.Mockito.*;
+import static org.mockito.ArgumentMatchers.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+```
+
+## Template (use `@MockitoBean` for SB4, `@MockBean` for SB3)
 
 ```java
 package com.example;
@@ -44,8 +72,8 @@ class [ControllerClass]Test {
     @Autowired
     private ObjectMapper objectMapper;
 
-    @MockBean
-    private [ServiceClass] service;  // one @MockBean per service dependency
+    @MockitoBean  // SB3: @MockBean
+    private [ServiceClass] service;
 
     @Nested
     @DisplayName("POST /api/[resource]")
@@ -71,6 +99,7 @@ class [ControllerClass]Test {
         @Test
         @DisplayName("should return 400 when request body is invalid")
         void shouldReturn400_whenRequestIsInvalid() throws Exception {
+            // When & Then
             mockMvc.perform(post("/api/[resource]")
                     .contentType(MediaType.APPLICATION_JSON)
                     .content("{}"))
@@ -85,9 +114,11 @@ class [ControllerClass]Test {
         @Test
         @DisplayName("should return 200 and resource when found")
         void shouldReturn200_whenFound() throws Exception {
+            // Given
             var domain = new [Domain](1L, "field-value");
             when(service.findById(1L)).thenReturn(domain);
 
+            // When & Then
             mockMvc.perform(get("/api/[resource]/1"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(1L));
@@ -96,9 +127,11 @@ class [ControllerClass]Test {
         @Test
         @DisplayName("should return 404 when not found")
         void shouldReturn404_whenNotFound() throws Exception {
+            // Given
             when(service.findById(anyLong()))
                 .thenThrow(new [NotFoundException]("not found"));
 
+            // When & Then
             mockMvc.perform(get("/api/[resource]/99"))
                 .andExpect(status().isNotFound());
         }
@@ -107,7 +140,7 @@ class [ControllerClass]Test {
 ```
 
 ## Note on @ControllerAdvice
-`@ControllerAdvice` / `@ExceptionHandler` classes are excluded from the unit TDD cycle.
-`@WebMvcTest` loads them automatically when they are in the same package — the 404/400
-status assertions above implicitly validate the handler behaviour.
-No separate `GlobalExceptionHandlerTest` is needed.
+`@ControllerAdvice` / `@ExceptionHandler` are loaded automatically by `@WebMvcTest`.
+The 404/400/409 status assertions above implicitly exercise all exception handlers —
+confirmed behaviour: `GlobalExceptionHandler` reaches 100% coverage without a dedicated test.
+Never write a separate `GlobalExceptionHandlerTest`.

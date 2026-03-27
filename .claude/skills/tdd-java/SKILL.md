@@ -39,12 +39,22 @@ description: >
 
 Before writing any code, determine:
 
-**A) Entry point:**
+**A) Spring Boot version — read `pom.xml` or `build.gradle` and extract the Spring Boot version:**
+
+| Version detected | Import set to use |
+|---|---|
+| `3.x` | SB3 imports (see each template) |
+| `4.x` | SB4 imports (see each template) |
+
+Store the detected version and apply it consistently across all generated test classes.
+If the version cannot be determined — ask the user before proceeding.
+
+**C) Entry point:**
 - New requirement / user story → proceed to Step 1
 - Existing class with new behaviour → read existing tests, identify gaps, proceed to Step 1 for missing behaviours only
 - Bug fix → write a test that reproduces the bug first; that failing test is your RED
 
-**B) Layer detection — identify ALL classes involved in the requirement:**
+**D) Layer detection — identify ALL classes involved in the requirement:**
 
 | Stereotype / pattern | Layer | Test strategy |
 |----------------------|-------|---------------|
