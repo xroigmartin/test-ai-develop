@@ -13,6 +13,7 @@
 | Skill | Description | Path |
 |-------|-------------|------|
 | `tdd-java` | TDD cycle (Red-Green-Refactor), JUnit Jupiter, Mockito, AssertJ for Spring Boot | [SKILL.md](.claude/skills/tdd-java/SKILL.md) |
+| `git-conventional-commit` | Git commits following the Conventional Commits standard | [SKILL.md](.claude/skills/git-conventional-commit/SKILL.md) |
 
 ---
 
@@ -30,6 +31,9 @@ When performing any of these actions, ALWAYS read the corresponding skill FIRST:
 | Refactoring an existing class | `tdd-java` |
 | Reproducing a bug with a test | `tdd-java` |
 | Applying TDD to any Java class | `tdd-java` |
+| Committing changes | `git-conventional-commit` |
+| Generating a commit message | `git-conventional-commit` |
+| Saving changes to git | `git-conventional-commit` |
 
 ---
 
