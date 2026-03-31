@@ -10,7 +10,7 @@ description: >
 
 # Git Conventional Commit Skill
 
-Generate a Conventional Commits-compliant message from staged changes, then commit based on project permissions.
+Generate a Conventional Commits-compliant message from staged changes, then execute the commit.
 
 ## Model
 
@@ -35,13 +35,11 @@ git diff --cached --stat
 git diff --stat
 ```
 
-If the output is **not empty**, print a warning before continuing — do not block the flow:
+If the output is **not empty**, stop and print:
 
 > ⚠️ There are unstaged changes not included in this commit:
 > `<list the files from the output>`
-> Run `git add <file>` if you want to include them.
-
-Then continue immediately to Step 3.
+> Run `git add <file>` to include them, or run `git commit` explicitly if you only want to commit the staged changes.
 
 ---
 
@@ -55,27 +53,7 @@ Keep the full diff in context for message generation.
 
 ---
 
-## Step 4 — Check commit permissions
-
-Search for configuration in this exact order. Stop at the first match found:
-
-1. **Project-level** (repo root): `./CLAUDE.md`, `./.claude/config`, `./.claude/settings.json`, `./.cursorrules`, `./.cursor/rules`
-2. **System-level** (home dir): `~/.claude/config`, `~/.claude/settings.json`, `~/.config/claude/config`
-
-Look for a key that indicates auto-commit permission. Accepted key names:
-- `auto_commit`, `autoCommit`, `allow_commit`, `allowCommit`
-
-Values `true` / `"true"` / `"yes"` → **auto-commit mode**
-Values `false` / `"false"` / `"no"` → **suggest-only mode**
-
-If **no config found** → ask the user:
-> "Should I execute the commit directly, or just suggest the message for you to review?"
-> - "Execute it" → auto-commit mode for this session
-> - "Just suggest" → suggest-only mode for this session
-
----
-
-## Step 5 — Generate the commit message
+## Step 4 — Generate the commit message
 
 Use the diff to produce a message following this format:
 
@@ -124,25 +102,8 @@ Use the diff to produce a message following this format:
 
 ---
 
-## Step 6 — Execute or suggest
+## Step 5 — Execute the commit
 
-### Suggest-only mode
-Print the commit message inside a code block and stop. Do not run any git command.
-
-```
-Here is the commit message:
-
-```
-feat(auth): add JWT refresh token rotation
-
-Implement token rotation on each refresh to reduce the window
-of exposure for stolen refresh tokens.
-
-BREAKING CHANGE: refresh endpoint now returns a new refresh token on every call.
-```
-```
-
-### Auto-commit mode
 Run:
 
 ```bash
