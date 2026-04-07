@@ -24,8 +24,15 @@ Use **claude-haiku-4-5** for this skill. The task is mechanical and fast — no 
 git diff --cached --stat
 ```
 
-- If output is empty → stop and tell the user: `"No staged changes found. Run \`git add\` first."`
-- If output has changes → proceed.
+If output has changes → proceed to Step 2.
+
+If output is empty:
+1. Run `git status --short` to list available files.
+2. If the changes in the current session were made by the AI → run `git add` on those files automatically and proceed to Step 2.
+3. If the changes were made by the user → print the file list and ask:
+   > "No staged changes found. Available files: `<list>`. Stage all of them before committing? (yes / no)"
+   - Yes → run `git add <files>` and proceed to Step 2.
+   - No → stop.
 
 ---
 
@@ -35,11 +42,14 @@ git diff --cached --stat
 git diff --stat
 ```
 
-If the output is **not empty**, stop and print:
+If the output is **not empty**, print a warning and ask — do not stop automatically:
 
 > ⚠️ There are unstaged changes not included in this commit:
 > `<list the files from the output>`
-> Run `git add <file>` to include them, or run `git commit` explicitly if you only want to commit the staged changes.
+> Continue with only the staged changes? (yes / no)
+
+- Yes → proceed to Step 3.
+- No → stop.
 
 ---
 
@@ -73,7 +83,13 @@ Use the diff to produce a message following this format:
 - Imperative mood ("add", "fix", "remove" — not "added", "fixes")
 - No period at the end
 - `type` must be one of: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`
-- `scope` is optional — use only if the change is clearly scoped to one module/area
+**Scope selection**
+- If the diff spans multiple technical layers (domain, application, infrastructure) but all changes implement the same feature or bounded context → use the bounded context name as scope (e.g. `todo`, `user`, `order`).
+- If the diff mixes unrelated bounded contexts → omit scope.
+- `scope` is optional — use only if it adds meaningful context.
+
+**Subject length validation**
+After generating the subject line, verify its length does not exceed 72 characters. If it does, regenerate a shorter version before proceeding.
 
 **Body** (include when the diff has meaningful logic changes)
 - Blank line after subject
@@ -121,10 +137,8 @@ On failure, print the git error verbatim and stop.
 
 ## Constraints
 
-- Never run `git add` — only work with already-staged changes.
-- Never modify the diff or working tree.
+- `git add` is only allowed in Step 1 when no staged changes exist. Never run it elsewhere.
+- Never modify the diff or working tree outside of staging.
 - Never generate more than one commit message per invocation.
 - Never invent issue numbers or scope names not visible in the diff or branch name.
-- If the diff contains changes across clearly unrelated concerns, warn the user:
-  > "This diff touches unrelated areas. Consider splitting into separate commits for a cleaner history."
-  Then generate a message for the dominant change and stop.
+- A diff covering all layers of one feature is cohesive — do NOT warn about unrelated concerns. Only warn when changes belong to distinct, unrelated features or modules of business with no relationship between them.
