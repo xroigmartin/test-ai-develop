@@ -12,6 +12,7 @@
 
 | Skill | Description | Path |
 |-------|-------------|------|
+| `java-dev-workflow` | Development orchestrator for Java/Spring Boot: milestone planning, TDD cycle (RED/GREEN/TRIANGULATE/REFACTOR), validation, and conventional commits | [SKILL.md](.claude/skills/java-dev-workflow/SKILL.md) |
 | `tdd-java` | TDD cycle (Red-Green-Refactor), JUnit Jupiter, Mockito, AssertJ for Spring Boot | [SKILL.md](.claude/skills/tdd-java/SKILL.md) |
 | `git-conventional-commit` | Git commits following the Conventional Commits standard | [SKILL.md](.claude/skills/git-conventional-commit/SKILL.md) |
 
@@ -23,14 +24,14 @@ When performing any of these actions, ALWAYS read the corresponding skill FIRST:
 
 | Action | Skill |
 |--------|-------|
-| Implementing a new feature or requirement | `tdd-java` |
-| Implementing a user story | `tdd-java` |
-| Fixing a bug | `tdd-java` |
-| Writing a unit test for any class | `tdd-java` |
-| Adding a new method to an existing class | `tdd-java` |
-| Refactoring an existing class | `tdd-java` |
-| Reproducing a bug with a test | `tdd-java` |
-| Applying TDD to any Java class | `tdd-java` |
+| Implementing a new feature or requirement | `java-dev-workflow` |
+| Implementing a user story | `java-dev-workflow` |
+| Fixing a bug | `java-dev-workflow` |
+| Writing a unit test for any class | `java-dev-workflow` |
+| Adding a new method to an existing class | `java-dev-workflow` |
+| Refactoring an existing class | `java-dev-workflow` |
+| Reproducing a bug with a test | `java-dev-workflow` |
+| Applying TDD to any Java class | `java-dev-workflow` |
 | Committing changes | `git-conventional-commit` |
 | Generating a commit message | `git-conventional-commit` |
 | Saving changes to git | `git-conventional-commit` |
