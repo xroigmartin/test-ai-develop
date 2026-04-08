@@ -8,6 +8,7 @@ import xroigmartin.test_ia_develop.infrastructure.persistence.entity.TodoJpaEnti
 import java.time.LocalDateTime;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatCode;
 
 class TodoPersistenceMapperTest {
 
@@ -32,5 +33,54 @@ class TodoPersistenceMapperTest {
         assertThat(domain.isCompleted()).isFalse();
         assertThat(domain.getCreatedAt()).isEqualTo(now);
         assertThat(domain.getUpdatedAt()).isEqualTo(now);
+    }
+
+    @Test
+    void shouldMapNullDescriptionFromEntity() {
+        TodoJpaEntity entity = new TodoJpaEntity();
+        entity.setId(1L);
+        entity.setTitle("Tarea");
+        entity.setDescription(null);
+        entity.setCompleted(false);
+
+        Todo domain = mapper.toDomain(entity);
+
+        assertThat(domain.getDescription()).isNull();
+    }
+
+    @Test
+    void shouldMapCompletedFlagFromEntity() {
+        TodoJpaEntity entity = new TodoJpaEntity();
+        entity.setId(2L);
+        entity.setTitle("Completada");
+        entity.setCompleted(true);
+
+        Todo domain = mapper.toDomain(entity);
+
+        assertThat(domain.isCompleted()).isTrue();
+    }
+
+    @Test
+    void shouldMapDomainToEntityWithId() {
+        Todo todo = Todo.create("Comprar pan", "Con semillas");
+        todo.setId(new TodoId(5L));
+
+        TodoJpaEntity entity = mapper.toEntity(todo);
+
+        assertThat(entity.getId()).isEqualTo(5L);
+        assertThat(entity.getTitle()).isEqualTo("Comprar pan");
+        assertThat(entity.getDescription()).isEqualTo("Con semillas");
+        assertThat(entity.isCompleted()).isFalse();
+    }
+
+    @Test
+    void shouldMapDomainToEntityWithoutId() {
+        Todo todo = Todo.create("Nueva tarea", null);
+
+        TodoJpaEntity entity = mapper.toEntity(todo);
+
+        assertThat(entity.getId()).isNull();
+        assertThat(entity.getTitle()).isEqualTo("Nueva tarea");
+        assertThat(entity.getDescription()).isNull();
     }
 }
