@@ -29,4 +29,27 @@ class TodoWebMapperTest {
         assertThat(response.completed()).isFalse();
         assertThat(response.createdAt()).isEqualTo(now);
     }
+
+    @Test
+    void shouldMapNullDescriptionToResponse() {
+        Todo todo = Todo.create("Tarea", null);
+        todo.setId(new TodoId(2L));
+
+        TodoResponse response = mapper.toResponse(todo);
+
+        assertThat(response.description()).isNull();
+        assertThat(response.createdAt()).isNull();
+        assertThat(response.updatedAt()).isNull();
+    }
+
+    @Test
+    void shouldMapCompletedTodoToResponse() {
+        Todo todo = Todo.create("Completada", null);
+        todo.setId(new TodoId(3L));
+        todo.markAsCompleted();
+
+        TodoResponse response = mapper.toResponse(todo);
+
+        assertThat(response.completed()).isTrue();
+    }
 }
