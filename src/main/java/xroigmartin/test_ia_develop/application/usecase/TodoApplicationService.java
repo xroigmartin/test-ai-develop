@@ -2,11 +2,13 @@ package xroigmartin.test_ia_develop.application.usecase;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Service;
 import xroigmartin.test_ia_develop.domain.exception.TodoNotFoundException;
 import xroigmartin.test_ia_develop.domain.model.Todo;
 import xroigmartin.test_ia_develop.domain.port.in.*;
 import xroigmartin.test_ia_develop.domain.port.out.TodoRepository;
 
+@Service
 public class TodoApplicationService implements
         CreateTodoUseCase,
         GetTodoByIdUseCase,

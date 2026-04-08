@@ -1,9 +1,11 @@
 package xroigmartin.test_ia_develop.infrastructure.persistence.mapper;
 
+import org.springframework.stereotype.Component;
 import xroigmartin.test_ia_develop.domain.model.Todo;
 import xroigmartin.test_ia_develop.domain.model.TodoId;
 import xroigmartin.test_ia_develop.infrastructure.persistence.entity.TodoJpaEntity;
 
+@Component
 public class TodoPersistenceMapper {
 
     public Todo toDomain(TodoJpaEntity entity) {
