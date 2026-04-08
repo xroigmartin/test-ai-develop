@@ -41,27 +41,27 @@ Before writing any code, determine:
 
 **A) Spring Boot version — read `pom.xml` or `build.gradle` and extract the Spring Boot version:**
 
-| Version detected | Import set to use |
-|---|---|
-| `3.x` | SB3 imports (see each template) |
-| `4.x` | SB4 imports (see each template) |
+| Version | `@WebMvcTest` import | `@DataJpaTest` import | Mock annotation |
+|---|---|---|---|
+| `3.x` | `org.springframework.boot.test.autoconfigure.web.servlet` | `org.springframework.boot.test.autoconfigure.orm.jpa` | `@MockBean` |
+| `4.x` | `org.springframework.boot.webmvc.test.autoconfigure` | `org.springframework.boot.data.jpa.test.autoconfigure` | `@MockitoBean` |
 
 Store the detected version and apply it consistently across all generated test classes.
 If the version cannot be determined — ask the user before proceeding.
 
-**C) Entry point:**
+**B) Entry point:**
 - New requirement / user story → proceed to Step 1
 - Existing class with new behaviour → read existing tests, identify gaps, proceed to Step 1 for missing behaviours only
 - Bug fix → write a test that reproduces the bug first; that failing test is your RED
 
-**D) Layer detection — identify ALL classes involved in the requirement:**
+**C) Layer detection — identify ALL classes involved in the requirement:**
 
 | Stereotype / pattern | Layer | Test strategy |
 |----------------------|-------|---------------|
 | `@Service`, `@Component` | Application | Unit test — mock all collaborators. Read `references/templates-service.md` |
 | Static mapper / `@UtilityClass` | Domain/Infra | Unit test — no mocks, field-by-field assertions. Read `references/templates-mapper.md` |
 | `@RestController` | Infra/Web | `@WebMvcTest` + `MockMvc`. Read `references/templates-controller.md` |
-| Repository adapter (implements port) | Infra/Persistence | `@DataJpaTest`. Read `references/templates-repository.md` |
+| Repository adapter (implements port) | Infra/Persistence | `@DataJpaTest` + Testcontainers. Read `references/templates-repository.md` |
 | Domain class / aggregate root with logic | Domain | Unit test — no mocks, test behaviour directly. Read `references/templates-service.md` |
 
 **Generate tests for ALL identified layers.** Do not stop after the service layer.

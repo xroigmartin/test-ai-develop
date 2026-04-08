@@ -58,6 +58,29 @@ Before writing any code:
 
 ---
 
+## Strategy selection — check Docker availability first
+
+Before choosing the test strategy, verify that Docker is available in the environment:
+
+```bash
+docker info 2>/dev/null && echo "AVAILABLE" || echo "UNAVAILABLE"
+```
+
+| Docker available | Strategy | Output note required |
+|---|---|---|
+| ✅ Yes | `@DataJpaTest` + Testcontainers (primary) | None |
+| ❌ No | Mockito unit test (fallback) | **Must state explicitly in output** |
+
+**If Docker is unavailable**, generate a Mockito-based unit test for the adapter and include
+this notice at the top of the output:
+
+> ⚠️ **Fallback strategy:** Docker is not available in this environment. The repository adapter
+> test has been generated using Mockito instead of Testcontainers. This test verifies delegation
+> behaviour only — it does not validate real SQL queries or database constraints.
+> Replace with the Testcontainers version when Docker is available.
+
+---
+
 ## Imports — Spring Boot 3.x
 
 ```java
@@ -224,5 +247,95 @@ public abstract class PostgresTestBase {
 @DisplayName("[AdapterClass] tests")
 class [AdapterClass]Test extends PostgresTestBase {
     // tests here — flat structure, no @Nested
+}
+```
+
+---
+
+## Fallback template — Mockito (use ONLY when Docker is unavailable)
+
+> ⚠️ This template verifies delegation behaviour only.
+> It does not validate SQL queries, constraints, or real persistence.
+> Replace with the Testcontainers version when Docker becomes available.
+
+```java
+package com.example;
+
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+import static org.mockito.Mockito.*;
+import static org.mockito.ArgumentMatchers.*;
+import static org.assertj.core.api.Assertions.*;
+
+@ExtendWith(MockitoExtension.class)
+@DisplayName("[AdapterClass] tests (Mockito fallback — Docker unavailable)")
+class [AdapterClass]Test {
+
+    @Mock
+    private [SpringDataRepository] repository;
+
+    @InjectMocks
+    private [AdapterClass] sut;
+
+    @Test
+    @DisplayName("save should delegate to repository and return mapped domain")
+    void save_shouldDelegateToRepositoryAndReturnMappedDomain() {
+        // Given
+        var domain = new [Domain]("field-value");
+        var entity = new [Entity]("field-value");
+        var savedEntity = new [Entity](1L, "field-value");
+        when(repository.save(any())).thenReturn(savedEntity);
+
+        // When
+        var result = sut.save(domain);
+
+        // Then
+        assertThat(result.getId()).isEqualTo(1L);
+        assertThat(result.getFieldName()).isEqualTo("field-value");
+        verify(repository).save(any());
+    }
+
+    @Test
+    @DisplayName("findById should return mapped domain when entity exists")
+    void findById_shouldReturnMappedDomain_whenExists() {
+        // Given
+        var entity = new [Entity](1L, "field-value");
+        when(repository.findById(1L)).thenReturn(java.util.Optional.of(entity));
+
+        // When
+        var result = sut.findById(1L);
+
+        // Then
+        assertThat(result).isPresent();
+        assertThat(result.get().getFieldName()).isEqualTo("field-value");
+    }
+
+    @Test
+    @DisplayName("findById should return empty when entity does not exist")
+    void findById_shouldReturnEmpty_whenNotFound() {
+        // Given
+        when(repository.findById(anyLong())).thenReturn(java.util.Optional.empty());
+
+        // When
+        var result = sut.findById(999L);
+
+        // Then
+        assertThat(result).isEmpty();
+    }
+
+    @Test
+    @DisplayName("deleteById should throw when entity does not exist")
+    void deleteById_shouldThrow_whenNotFound() {
+        // Given
+        when(repository.existsById(anyLong())).thenReturn(false);
+
+        // When & Then
+        assertThatThrownBy(() -> sut.deleteById(999L))
+            .isInstanceOf([NotFoundException].class);
+    }
 }
 ```
