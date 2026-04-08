@@ -5,17 +5,21 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
 import xroigmartin.test_ia_develop.domain.model.Todo;
-import xroigmartin.test_ia_develop.domain.model.TodoId;
 import xroigmartin.test_ia_develop.infrastructure.persistence.entity.TodoJpaEntity;
 import xroigmartin.test_ia_develop.infrastructure.persistence.mapper.TodoPersistenceMapper;
 import xroigmartin.test_ia_develop.infrastructure.persistence.repository.TodoJpaRepository;
 
+import java.util.List;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.when;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class TodoPersistenceAdapterTest {
@@ -64,5 +68,48 @@ class TodoPersistenceAdapterTest {
         Optional<Todo> result = adapter.findById(99L);
 
         assertThat(result).isEmpty();
+    }
+
+    @Test
+    void shouldFindAllWithoutFilter() {
+        PageRequest pageable = PageRequest.of(0, 10);
+        TodoJpaEntity entity = new TodoJpaEntity();
+        entity.setId(1L);
+        entity.setTitle("Tarea");
+        when(jpaRepository.findAll(pageable)).thenReturn(new PageImpl<>(List.of(entity)));
+
+        Page<Todo> result = adapter.findAll(null, pageable);
+
+        assertThat(result.getContent()).hasSize(1);
+    }
+
+    @Test
+    void shouldFindAllFilteredByCompleted() {
+        PageRequest pageable = PageRequest.of(0, 10);
+        TodoJpaEntity entity = new TodoJpaEntity();
+        entity.setId(1L);
+        entity.setTitle("Completada");
+        entity.setCompleted(true);
+        when(jpaRepository.findByCompleted(eq(true), eq(pageable)))
+                .thenReturn(new PageImpl<>(List.of(entity)));
+
+        Page<Todo> result = adapter.findAll(true, pageable);
+
+        assertThat(result.getContent()).hasSize(1);
+        assertThat(result.getContent().get(0).isCompleted()).isTrue();
+    }
+
+    @Test
+    void shouldDeleteById() {
+        adapter.deleteById(1L);
+
+        verify(jpaRepository).deleteById(1L);
+    }
+
+    @Test
+    void shouldCheckExistsById() {
+        when(jpaRepository.existsById(1L)).thenReturn(true);
+
+        assertThat(adapter.existsById(1L)).isTrue();
     }
 }
